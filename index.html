@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nurme Springs 2026 Breweries</title>
+  <style>
+    :root{
+      --bg:#07040d;
+      --panel:#0f0b1c;
+      --card:#141024;
+      --text:#efecff;
+      --muted:#b8b1d8;
+      --accent:#b38aff;
+      --accent2:#ff4fd8;
+      --shadow:0 18px 55px rgba(0,0,0,0.55);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family: system-ui, -apple-system, Segoe UI, Inter, Roboto, Helvetica, Arial, sans-serif;color:var(--text);background:
+      radial-gradient(1200px 700px at 15% 0%, rgba(179,138,255,.25), transparent 55%),
+      radial-gradient(1000px 650px at 95% 20%, rgba(255,79,216,.18), transparent 50%),
+      linear-gradient(180deg, rgba(7,4,13,1), rgba(7,4,13,1));
+    }
+    header{padding:36px 20px 14px; text-align:center; border-bottom:1px solid rgba(255,255,255,.1); background:
+      radial-gradient(900px 400px at 50% -20%, rgba(179,138,255,.25), transparent 60%),
+      rgba(0,0,0,0);
+    }
+    header h1{margin:0;font-size: clamp(24px, 4vw, 34px); letter-spacing:-0.02em}
+    header p{margin:8px 0 0;color:var(--muted)}
+
+    main{max-width: 1100px; margin:0 auto; padding: 18px 16px 40px}
+
+    .toolbar{display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding: 14px; border:1px solid rgba(255,255,255,.12); border-radius:16px; background: linear-gradient(180deg, rgba(20,16,36,.85), rgba(12,9,22,.85)); box-shadow: var(--shadow)}
+
+    input[type=search]{flex:1 1 260px; padding: 10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.25); color: var(--text); outline: none}
+    select{flex:0 0 auto; padding: 10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.25); color: var(--text)}
+
+    .view-toggle{display:flex; gap:8px}
+    .pill{padding:10px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.18); color: var(--text); cursor:pointer; user-select:none}
+    .pill.active{background: linear-gradient(135deg, rgba(179,138,255,.25), rgba(255,79,216,.18)); border-color: rgba(255,255,255,.25)}
+
+    #status{margin-top: 14px;color: var(--muted)}
+
+    #cards{display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:12px; margin-top: 16px}
+    .card{padding: 14px; border-radius:16px; border:1px solid rgba(255,255,255,.1); background: linear-gradient(180deg, rgba(20,16,36,.9), rgba(10,7,18,.85)); box-shadow: var(--shadow); cursor:pointer}
+    .card h3{margin:0 0 6px; font-size:16px}
+    .card .sub{color: var(--muted); font-size: 13px; margin:0 0 8px}
+    .tag-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+    .tag{font-size:12px; padding:6px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.12); color: var(--muted); background: rgba(0,0,0,.16)}
+
+    table{width:100%; margin-top: 16px; border-collapse: collapse; box-shadow: var(--shadow); border-radius: 16px; overflow:hidden}
+    table thead{background: rgba(179,138,255,.12)}
+    table th, table td{padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.08); text-align:left; font-size: 13px}
+    table th{font-weight:600}
+    table tbody{background: linear-gradient(180deg, rgba(20,16,36,.85), rgba(10,7,18,.85))}
+
+    dialog{border-radius:18px; border:1px solid rgba(255,255,255,.2); padding: 16px; background: linear-gradient(180deg, rgba(20,16,36,1), rgba(8,6,14,1)); color: var(--text); box-shadow: var(--shadow); max-width: 640px}
+    dialog::backdrop{background: rgba(0,0,0,.7)}
+    dialog h2{margin-top:0}
+    dl{display:grid; grid-template-columns: 130px 1fr; gap: 8px 14px}
+    dt{color: var(--muted); font-size: 13px}
+    dd{margin:0; font-size: 14px}
+    .modal-actions{display:flex; justify-content:flex-end; gap:10px; margin-top: 16px}
+    button.primary{background: linear-gradient(135deg, rgba(179,138,255,1), rgba(255,79,216,1)); border:none; border-radius:12px; color:#120a24; padding:10px 12px; cursor:pointer}
+    button.ghost{border-radius:12px; border:1px solid rgba(255,255,255,.2); background: transparent; color: var(--text); padding:10px 12px; cursor:pointer}
+
+    .footer{margin-top: 18px; color: var(--muted); font-size: 12px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Nurme Springs 2026 Craft Beer Festival</h1>
+    <p>Festival on April 25, 2026 at Hanzas Perons, Riga · curated from the school sheet</p>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search breweries, beers, styles…" aria-label="Search" />
+      <select id="sort" aria-label="Sort by"></select>
+      <div class="view-toggle" role="tablist" aria-label="View">
+        <div class="pill active" data-view="cards" role="tab">Cards</div>
+        <div class="pill" data-view="table" role="tab">Table</div>
+      </div>
+    </div>
+
+    <div id="status">Loading…</div>
+
+    <div id="cards" aria-live="polite"></div>
+    <div id="tableWrap" style="display:none"></div>
+
+    <div class="footer">
+      This is a static mini-app hosted on GitHub Pages. Change the sheet and refresh to update. Brewery logos can be added later once sourced from official brewery social profiles.
+    </div>
+  </main>
+
+  <dialog id="modal">
+    <h2 id="modalTitle"></h2>
+    <dl id="modalDetails"></dl>
+    <div class="modal-actions">
+      <button class="ghost" id="modalClose">Close</button>
+    </div>
+  </dialog>
+
+  <script>
+    const config = {
+      sheetId: '1P_DvrLDaZDFPfBp4gkaf4AhS9Q9QppD2P1sVMhcw13Q',
+      tabName: 'NS 26'
+    }
+  </script>
+  <script>
+    const state = { rows: [], filtered: [], columns: [] }
+
+    const q = document.getElementById('q')
+    const status = document.getElementById('status')
+    const cards = document.getElementById('cards')
+    const tableWrap = document.getElementById('tableWrap')
+    const sortSel = document.getElementById('sort')
+    const modal = document.getElementById('modal')
+    const modalTitle = document.getElementById('modalTitle')
+    const modalDetails = document.getElementById('modalDetails')
+
+    const viewPills = Array.from(document.querySelectorAll('.pill'))
+    viewPills.forEach(p => p.addEventListener('click', () => setView(p.dataset.view)))
+
+    function setView(view){
+      viewPills.forEach(p => p.classList.toggle('active', p.dataset.view===view))
+      cards.style.display = view==='cards' ? '' : 'none'
+      tableWrap.style.display = view==='table' ? '' : 'none'
+    }
+
+    function normalize(str){
+      return (str||'').toString().toLowerCase()
+    }
+
+    function formatColumns(rows){
+      return Object.keys(rows[0] || {})
+    }
+
+    function applyFilters(){
+      const term = normalize(q.value)
+      const sortKey = sortSel.value
+
+      let out = state.rows
+      if (term){
+        out = out.filter(r => {
+          return state.columns.some(k => normalize(r[k]).includes(term))
+        })
+      }
+
+      if (sortKey){
+        out = out.slice().sort((a,b) => normalize(a[sortKey]).localeCompare(normalize(b[sortKey])))
+      }
+
+      state.filtered = out
+      render()
+    }
+
+    function render(){
+      status.textContent = `${state.filtered.length} breweries / entries` 
+
+      cards.innerHTML = ''
+      tableWrap.innerHTML = ''
+
+      // Cards
+      for (const r of state.filtered){
+        const name = r['Brewery'] || r['brewery'] || r[state.columns[0]] || '—'
+        const sub = r['Beer'] || r['beer'] || r[state.columns[1]] || ''
+
+        const card = document.createElement('div')
+        card.className = 'card'
+        card.innerHTML = `
+          <h3>${name}</h3>
+          <div class="sub">${sub}</div>
+          <div class="tag-row">${state.columns.slice(2,5).map(k=>r[k]).filter(Boolean).slice(0,2).map(v=>`<span class="tag">${v}</span>`).join('')}</div>
+        `
+        card.addEventListener('click', () => openModal(name, r))
+        cards.appendChild(card)
+      }
+
+      // Table
+      const table = document.createElement('table')
+      const thead = document.createElement('thead')
+      thead.innerHTML = `<tr>${state.columns.map(k=>`<th>${k}</th>`).join('')}</tr>`
+      table.appendChild(thead)
+
+      const tbody = document.createElement('tbody')
+      for (const r of state.filtered){
+        const tr = document.createElement('tr')
+        tr.innerHTML = state.columns.map(k=>`<td>${r[k]||''}</td>`).join('')
+        tr.addEventListener('click', () => openModal(r['Brewery']||r[state.columns[0]], r))
+        tbody.appendChild(tr)
+      }
+      table.appendChild(tbody)
+      tableWrap.appendChild(table)
+    }
+
+    function openModal(title, row){
+      modalTitle.textContent = title
+      modalDetails.innerHTML = ''
+      for (const k of state.columns){
+        const dt = document.createElement('dt')
+        dt.textContent = k
+        const dd = document.createElement('dd')
+        dd.textContent = row[k] || ''
+        modalDetails.append(dt, dd)
+      }
+
+      modal.showModal()
+    }
+
+    document.getElementById('modalClose').addEventListener('click', () => modal.close())
+    modal.addEventListener('click', (e) => {
+      const rect = modal.getBoundingClientRect()
+      const inDialog = rect.top <= e.clientY && e.clientY <= rect.top + rect.height && rect.left <= e.clientX && e.clientX <= rect.left + rect.width
+      if (!inDialog) modal.close()
+    })
+
+    q.addEventListener('input', applyFilters)
+    sortSel.addEventListener('change', applyFilters)
+
+    async function init(){
+      try {
+        const url = `https://opensheet.elk.sh/${config.sheetId}/${config.tabName}`
+        status.textContent = 'Fetching…'
+        const res = await fetch(url)
+        if (!res.ok) throw new Error(`fetch failed ${res.status}`)
+        const rows = await res.json()
+        state.rows = rows
+        state.columns = formatColumns(rows)
+
+        sortSel.innerHTML = '<option value="">Sort by…</option>' + state.columns.map(k=>`<option value="${k}">${k}</option>`).join('')
+
+        applyFilters()
+      } catch (err){
+        console.error(err)
+        status.textContent = 'Error loading data (sheet must be public).'
+      }
+    }
+
+    init()
+  </script>
+</body>
+</html>
